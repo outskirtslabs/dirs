@@ -17,14 +17,14 @@
       (slurp file))))
 
 (defn current-context []
-  (let [os (os-keyword)
-        env (into {} (System/getenv))
+  (let [os   (os-keyword)
+        env  (into {} (System/getenv))
         home (System/getProperty "user.home")
-        base {:os os
-              :home home
-              :env env
-              :pid (.pid (java.lang.ProcessHandle/current))
-              :path-separator java.io.File/separator
+        base {:os                  os
+              :home                home
+              :env                 env
+              :pid                 (.pid (java.lang.ProcessHandle/current))
+              :path-separator      java.io.File/separator
               :path-list-separator java.io.File/pathSeparator}]
     (case os
       :linux (assoc base :user-dirs-content (read-user-dirs-content home))

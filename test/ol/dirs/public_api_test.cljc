@@ -4,27 +4,27 @@
             [ol.dirs.runtime.current :as current]))
 
 (def linux-context
-  {:os :linux
-   :home "/home/alice"
-   :pid 4242
-   :path-separator "/"
+  {:os                  :linux
+   :home                "/home/alice"
+   :pid                 4242
+   :path-separator      "/"
    :path-list-separator ":"
-   :env {"XDG_DATA_HOME" "/tmp/data-home"
-         "XDG_CONFIG_HOME" "/tmp/config-home"
-         "XDG_STATE_HOME" "/tmp/state-home"
-         "XDG_CACHE_HOME" "/tmp/cache-home"
-         "XDG_RUNTIME_DIR" "/run/user/1000"
-         "XDG_BIN_HOME" "/tmp/bin-home"
-         "XDG_DATA_DIRS" "/opt/share:/usr/share"
-         "XDG_CONFIG_DIRS" "/etc/xdg:/usr/local/etc/xdg"}
-   :user-dirs-content (str "XDG_MUSIC_DIR=\"$HOME/Music\"\n"
-                           "XDG_DESKTOP_DIR=\"$HOME/Desktop\"\n"
-                           "XDG_DOCUMENTS_DIR=\"$HOME/Documents\"\n"
-                           "XDG_DOWNLOAD_DIR=\"$HOME/Downloads\"\n"
-                           "XDG_PICTURES_DIR=\"$HOME/Pictures\"\n"
-                           "XDG_PUBLICSHARE_DIR=\"$HOME/Public\"\n"
-                           "XDG_TEMPLATES_DIR=\"$HOME/Templates\"\n"
-                           "XDG_VIDEOS_DIR=\"$HOME/Videos\"\n")})
+   :env                 {"XDG_DATA_HOME"   "/tmp/data-home"
+                         "XDG_CONFIG_HOME" "/tmp/config-home"
+                         "XDG_STATE_HOME"  "/tmp/state-home"
+                         "XDG_CACHE_HOME"  "/tmp/cache-home"
+                         "XDG_RUNTIME_DIR" "/run/user/1000"
+                         "XDG_BIN_HOME"    "/tmp/bin-home"
+                         "XDG_DATA_DIRS"   "/opt/share:/usr/share"
+                         "XDG_CONFIG_DIRS" "/etc/xdg:/usr/local/etc/xdg"}
+   :user-dirs-content   (str "XDG_MUSIC_DIR=\"$HOME/Music\"\n"
+                             "XDG_DESKTOP_DIR=\"$HOME/Desktop\"\n"
+                             "XDG_DOCUMENTS_DIR=\"$HOME/Documents\"\n"
+                             "XDG_DOWNLOAD_DIR=\"$HOME/Downloads\"\n"
+                             "XDG_PICTURES_DIR=\"$HOME/Pictures\"\n"
+                             "XDG_PUBLICSHARE_DIR=\"$HOME/Public\"\n"
+                             "XDG_TEMPLATES_DIR=\"$HOME/Templates\"\n"
+                             "XDG_VIDEOS_DIR=\"$HOME/Videos\"\n")})
 
 (defn with-context [context f]
   (with-redefs [current/current-context (constantly context)]

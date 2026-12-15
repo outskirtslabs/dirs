@@ -3,13 +3,13 @@
             [ol.dirs.impl :as sut]))
 
 (def base-context
-  {:os :linux
-   :home "/home/alice"
-   :pid 4242
-   :path-separator "/"
+  {:os                  :linux
+   :home                "/home/alice"
+   :pid                 4242
+   :path-separator      "/"
    :path-list-separator ":"
-   :env {}
-   :user-dirs-content nil})
+   :env                 {}
+   :user-dirs-content   nil})
 
 (deftest xdg-defaults-are-used-when-environment-is-missing
   (let [resolved (sut/resolve-linux base-context)]
@@ -26,13 +26,13 @@
 
 (deftest relative-xdg-values-are-ignored
   (let [resolved (sut/resolve-linux (assoc base-context
-                                           :env {"XDG_DATA_HOME" "relative/data"
+                                           :env {"XDG_DATA_HOME"   "relative/data"
                                                  "XDG_CONFIG_HOME" "config"
-                                                 "XDG_STATE_HOME" "state"
-                                                 "XDG_CACHE_HOME" "cache"
+                                                 "XDG_STATE_HOME"  "state"
+                                                 "XDG_CACHE_HOME"  "cache"
                                                  "XDG_RUNTIME_DIR" "run/user/1000"
-                                                 "XDG_BIN_HOME" "bin"
-                                                 "XDG_DATA_DIRS" "relative:/opt/share"
+                                                 "XDG_BIN_HOME"    "bin"
+                                                 "XDG_DATA_DIRS"   "relative:/opt/share"
                                                  "XDG_CONFIG_DIRS" "relative:/etc/xdg"}))]
     (is (= "/home/alice/.local/share" (:data-home resolved)))
     (is (= "/home/alice/.config" (:config-home resolved)))
@@ -44,21 +44,21 @@
     (is (= ["/etc/xdg"] (:config-dirs resolved)))))
 
 (deftest trusted-systemd-directories-override-config-state-and-cache
-  (let [trusted (sut/resolve-linux (assoc base-context
-                                          :env {"SYSTEMD_EXEC_PID" "4242"
-                                                "CONFIGURATION_DIRECTORY" "/etc/myapp:/etc/other"
-                                                "STATE_DIRECTORY" "/var/lib/myapp:/var/lib/other"
-                                                "CACHE_DIRECTORY" "/var/cache/myapp:/var/cache/other"}))
+  (let [trusted            (sut/resolve-linux (assoc base-context
+                                                     :env {"SYSTEMD_EXEC_PID"        "4242"
+                                                           "CONFIGURATION_DIRECTORY" "/etc/myapp:/etc/other"
+                                                           "STATE_DIRECTORY"         "/var/lib/myapp:/var/lib/other"
+                                                           "CACHE_DIRECTORY"         "/var/cache/myapp:/var/cache/other"}))
         invocation-trusted (sut/resolve-linux (assoc base-context
-                                                     :env {"INVOCATION_ID" "abc123"
+                                                     :env {"INVOCATION_ID"           "abc123"
                                                            "CONFIGURATION_DIRECTORY" "/etc/unit"
-                                                           "STATE_DIRECTORY" "/var/lib/unit"
-                                                           "CACHE_DIRECTORY" "/var/cache/unit"}))
-        untrusted (sut/resolve-linux (assoc base-context
-                                            :env {"SYSTEMD_EXEC_PID" "9999"
-                                                  "CONFIGURATION_DIRECTORY" "/etc/bad"
-                                                  "STATE_DIRECTORY" "/var/lib/bad"
-                                                  "CACHE_DIRECTORY" "/var/cache/bad"}))]
+                                                           "STATE_DIRECTORY"         "/var/lib/unit"
+                                                           "CACHE_DIRECTORY"         "/var/cache/unit"}))
+        untrusted          (sut/resolve-linux (assoc base-context
+                                                     :env {"SYSTEMD_EXEC_PID"        "9999"
+                                                           "CONFIGURATION_DIRECTORY" "/etc/bad"
+                                                           "STATE_DIRECTORY"         "/var/lib/bad"
+                                                           "CACHE_DIRECTORY"         "/var/cache/bad"}))]
     (testing "matching SYSTEMD_EXEC_PID trusts systemd values and selects the first path"
       (is (= "/etc/myapp" (:config-home trusted)))
       (is (= "/var/lib/myapp" (:state-home trusted)))

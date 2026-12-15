@@ -3,20 +3,20 @@
             [ol.dirs.impl :as sut]))
 
 (def context
-  {:os :windows
-   :home "C:\\Users\\Alice"
+  {:os             :windows
+   :home           "C:\\Users\\Alice"
    :path-separator "\\"
-   :folders {:roaming-app-data "C:\\Users\\Alice\\AppData\\Roaming"
-             :local-app-data "C:\\Users\\Alice\\AppData\\Local"
-             :common-app-data "C:\\ProgramData"
-             :desktop "C:\\Users\\Alice\\Desktop"
-             :documents "C:\\Users\\Alice\\Documents"
-             :downloads "C:\\Users\\Alice\\Downloads"
-             :music "C:\\Users\\Alice\\Music"
-             :pictures "C:\\Users\\Alice\\Pictures"
-             :public "C:\\Users\\Public"
-             :templates "C:\\Users\\Alice\\AppData\\Roaming\\Microsoft\\Windows\\Templates"
-             :videos "C:\\Users\\Alice\\Videos"}})
+   :folders        {:roaming-app-data "C:\\Users\\Alice\\AppData\\Roaming"
+                    :local-app-data   "C:\\Users\\Alice\\AppData\\Local"
+                    :common-app-data  "C:\\ProgramData"
+                    :desktop          "C:\\Users\\Alice\\Desktop"
+                    :documents        "C:\\Users\\Alice\\Documents"
+                    :downloads        "C:\\Users\\Alice\\Downloads"
+                    :music            "C:\\Users\\Alice\\Music"
+                    :pictures         "C:\\Users\\Alice\\Pictures"
+                    :public           "C:\\Users\\Public"
+                    :templates        "C:\\Users\\Alice\\AppData\\Roaming\\Microsoft\\Windows\\Templates"
+                    :videos           "C:\\Users\\Alice\\Videos"}})
 
 (deftest windows-resolver-uses-known-folder-context
   (let [resolved (sut/resolve-windows context)]
@@ -41,10 +41,10 @@
     (is (= "C:\\Users\\Alice\\Videos" (:video-dir resolved)))))
 
 (deftest windows-application-storage-paths-use-the-derived-project-path
-    (testing "application roots are appended in the public resolver layer"
-      (is (= "C:\\Users\\Alice\\AppData\\Roaming\\Acme Corp\\My App"
+  (testing "application roots are appended in the public resolver layer"
+    (is (= "C:\\Users\\Alice\\AppData\\Roaming\\Acme Corp\\My App"
            (sut/resolve-directory context :config-home "org" "Acme Corp" "My App")))
-      (is (= "C:\\Users\\Alice\\AppData\\Local\\Acme Corp\\My App"
+    (is (= "C:\\Users\\Alice\\AppData\\Local\\Acme Corp\\My App"
            (sut/resolve-directory context :cache-home "org" "Acme Corp" "My App")))
-      (is (= ["C:\\ProgramData\\Acme Corp\\My App"]
+    (is (= ["C:\\ProgramData\\Acme Corp\\My App"]
            (sut/resolve-directory context :data-dirs "org" "Acme Corp" "My App")))))

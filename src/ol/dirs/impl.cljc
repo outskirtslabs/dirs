@@ -4,7 +4,7 @@
 (defn windows-home-directory [env]
   (or (get env "USERPROFILE")
       (let [drive (get env "HOMEDRIVE")
-            path (get env "HOMEPATH")]
+            path  (get env "HOMEPATH")]
         (when (and drive path)
           (str drive path)))))
 
@@ -52,9 +52,9 @@
                       ":" #":"
                       ";" #";"
                       (re-pattern separator))
-            parts (->> (str/split value pattern)
-                       (remove str/blank?)
-                       vec)]
+            parts   (->> (str/split value pattern)
+                         (remove str/blank?)
+                         vec)]
         (when (and (seq parts) (every? #(absolute-path? os %) parts))
           parts)))))
 
@@ -63,7 +63,7 @@
 
 (defn normalize-unix-path [value]
   (let [absolute? (str/starts-with? value "/")
-        parts (str/split value #"/+")]
+        parts     (str/split value #"/+")]
     (->> parts
          (reduce (fn [acc part]
                    (cond
@@ -95,7 +95,7 @@
                   not-empty)))
 
 (defn- trusted-systemd-environment? [{:keys [env pid]}]
-  (let [exec-pid (get env "SYSTEMD_EXEC_PID")
+  (let [exec-pid      (get env "SYSTEMD_EXEC_PID")
         invocation-id (get env "INVOCATION_ID")]
     (or (= (some-> exec-pid str/trim) (some-> pid str))
         (not (str/blank? invocation-id)))))
@@ -109,14 +109,14 @@
              first)))
 
 (def ^:private xdg-user-dir-map
-  {"XDG_MUSIC_DIR" :audio-dir
-   "XDG_DESKTOP_DIR" :desktop-dir
-   "XDG_DOCUMENTS_DIR" :document-dir
-   "XDG_DOWNLOAD_DIR" :download-dir
-   "XDG_PICTURES_DIR" :picture-dir
+  {"XDG_MUSIC_DIR"       :audio-dir
+   "XDG_DESKTOP_DIR"     :desktop-dir
+   "XDG_DOCUMENTS_DIR"   :document-dir
+   "XDG_DOWNLOAD_DIR"    :download-dir
+   "XDG_PICTURES_DIR"    :picture-dir
    "XDG_PUBLICSHARE_DIR" :public-dir
-   "XDG_TEMPLATES_DIR" :template-dir
-   "XDG_VIDEOS_DIR" :video-dir})
+   "XDG_TEMPLATES_DIR"   :template-dir
+   "XDG_VIDEOS_DIR"      :video-dir})
 
 (defn- parse-user-dirs-content [content]
   (when content
@@ -147,83 +147,83 @@
                xdg-user-dir-map)))
 
 (defn resolve-linux [{:keys [home user-dirs-content] :as ctx}]
-  (let [env-path (fn [key fallback]
-                   (or (some->> (get-in ctx [:env key])
+  (let [env-path       (fn [key fallback]
+                         (or (some->> (get-in ctx [:env key])
+                                      blank->nil
+                                      (#(when (absolute-path? :linux %) %)))
+                             fallback))
+        data-home      (env-path "XDG_DATA_HOME" (join "/" home ".local/share"))
+        config-home    (or (first-systemd-override ctx "CONFIGURATION_DIRECTORY")
+                           (env-path "XDG_CONFIG_HOME" (join "/" home ".config")))
+        state-home     (or (first-systemd-override ctx "STATE_DIRECTORY")
+                           (env-path "XDG_STATE_HOME" (join "/" home ".local/state")))
+        cache-home     (or (first-systemd-override ctx "CACHE_DIRECTORY")
+                           (env-path "XDG_CACHE_HOME" (join "/" home ".cache")))
+        runtime-dir    (some->> (get-in ctx [:env "XDG_RUNTIME_DIR"])
                                 blank->nil
                                 (#(when (absolute-path? :linux %) %)))
-                       fallback))
-        data-home (env-path "XDG_DATA_HOME" (join "/" home ".local/share"))
-        config-home (or (first-systemd-override ctx "CONFIGURATION_DIRECTORY")
-                        (env-path "XDG_CONFIG_HOME" (join "/" home ".config")))
-        state-home (or (first-systemd-override ctx "STATE_DIRECTORY")
-                       (env-path "XDG_STATE_HOME" (join "/" home ".local/state")))
-        cache-home (or (first-systemd-override ctx "CACHE_DIRECTORY")
-                       (env-path "XDG_CACHE_HOME" (join "/" home ".cache")))
-        runtime-dir (some->> (get-in ctx [:env "XDG_RUNTIME_DIR"])
-                             blank->nil
-                             (#(when (absolute-path? :linux %) %)))
         executable-dir (or (some->> (get-in ctx [:env "XDG_BIN_HOME"])
                                     blank->nil
                                     (#(when (absolute-path? :linux %) %)))
                            (normalize-unix-path (join "/" data-home ".." "bin")))
-        data-dirs (or (split-absolute-path-list :linux ":" (get-in ctx [:env "XDG_DATA_DIRS"]))
-                      ["/usr/local/share" "/usr/share"])
-        config-dirs (or (split-absolute-path-list :linux ":" (get-in ctx [:env "XDG_CONFIG_DIRS"]))
-                        ["/etc/xdg"])]
-    (merge {:data-home data-home
-            :config-home config-home
-            :state-home state-home
-            :cache-home cache-home
-            :data-dirs data-dirs
-            :config-dirs config-dirs
-            :runtime-dir runtime-dir
+        data-dirs      (or (split-absolute-path-list :linux ":" (get-in ctx [:env "XDG_DATA_DIRS"]))
+                           ["/usr/local/share" "/usr/share"])
+        config-dirs    (or (split-absolute-path-list :linux ":" (get-in ctx [:env "XDG_CONFIG_DIRS"]))
+                           ["/etc/xdg"])]
+    (merge {:data-home      data-home
+            :config-home    config-home
+            :state-home     state-home
+            :cache-home     cache-home
+            :data-dirs      data-dirs
+            :config-dirs    config-dirs
+            :runtime-dir    runtime-dir
             :executable-dir executable-dir
             :preference-dir config-home
-            :home-dir home
-            :font-dir (join "/" data-home "fonts")}
+            :home-dir       home
+            :font-dir       (join "/" data-home "fonts")}
            (resolve-user-dirs home user-dirs-content))))
 
 (defn resolve-macos [{:keys [home]}]
-  {:data-home (join "/" home "Library/Application Support")
-   :config-home (join "/" home "Library/Application Support")
-   :state-home (join "/" home "Library/Application Support")
-   :cache-home (join "/" home "Library/Caches")
-   :data-dirs ["/Library/Application Support"]
-   :config-dirs ["/Library/Application Support"]
-   :runtime-dir nil
+  {:data-home      (join "/" home "Library/Application Support")
+   :config-home    (join "/" home "Library/Application Support")
+   :state-home     (join "/" home "Library/Application Support")
+   :cache-home     (join "/" home "Library/Caches")
+   :data-dirs      ["/Library/Application Support"]
+   :config-dirs    ["/Library/Application Support"]
+   :runtime-dir    nil
    :executable-dir nil
    :preference-dir (join "/" home "Library/Preferences")
-   :home-dir home
-   :audio-dir (join "/" home "Music")
-   :desktop-dir (join "/" home "Desktop")
-   :document-dir (join "/" home "Documents")
-   :download-dir (join "/" home "Downloads")
-   :font-dir (join "/" home "Library/Fonts")
-   :picture-dir (join "/" home "Pictures")
-   :public-dir (join "/" home "Public")
-   :template-dir nil
-   :video-dir (join "/" home "Movies")})
+   :home-dir       home
+   :audio-dir      (join "/" home "Music")
+   :desktop-dir    (join "/" home "Desktop")
+   :document-dir   (join "/" home "Documents")
+   :download-dir   (join "/" home "Downloads")
+   :font-dir       (join "/" home "Library/Fonts")
+   :picture-dir    (join "/" home "Pictures")
+   :public-dir     (join "/" home "Public")
+   :template-dir   nil
+   :video-dir      (join "/" home "Movies")})
 
 (defn resolve-windows [{:keys [home folders]}]
-  {:data-home (:roaming-app-data folders)
-   :config-home (:roaming-app-data folders)
-   :state-home (:local-app-data folders)
-   :cache-home (:local-app-data folders)
-   :data-dirs [(:common-app-data folders)]
-   :config-dirs [(:common-app-data folders)]
-   :runtime-dir nil
+  {:data-home      (:roaming-app-data folders)
+   :config-home    (:roaming-app-data folders)
+   :state-home     (:local-app-data folders)
+   :cache-home     (:local-app-data folders)
+   :data-dirs      [(:common-app-data folders)]
+   :config-dirs    [(:common-app-data folders)]
+   :runtime-dir    nil
    :executable-dir nil
    :preference-dir (:roaming-app-data folders)
-   :home-dir home
-   :audio-dir (:music folders)
-   :desktop-dir (:desktop folders)
-   :document-dir (:documents folders)
-   :download-dir (:downloads folders)
-   :font-dir nil
-   :picture-dir (:pictures folders)
-   :public-dir (:public folders)
-   :template-dir (:templates folders)
-   :video-dir (:videos folders)})
+   :home-dir       home
+   :audio-dir      (:music folders)
+   :desktop-dir    (:desktop folders)
+   :document-dir   (:documents folders)
+   :download-dir   (:downloads folders)
+   :font-dir       nil
+   :picture-dir    (:pictures folders)
+   :public-dir     (:public folders)
+   :template-dir   (:templates folders)
+   :video-dir      (:videos folders)})
 
 (def ^:private app-aware-keys
   #{:data-home :config-home :state-home :data-dirs :config-dirs
@@ -237,18 +237,18 @@
     :windows (resolve-windows context)))
 
 (defn resolve-directory [context key & args]
-  (let [resolved (base-directories context)
-        key (case key
-              :state-dir :state-home
-              :config-dir :config-home
-              key)
-        base (get resolved key)
-        fragment (when (app-aware-keys key)
-                   (case (count args)
-                     0 nil
-                     1 (application-path (:os context) nil nil (first args))
-                     3 (apply application-path (:os context) args)
-                     (throw (ex-info "Wrong number of args" {:arg-count (count args)}))))
+  (let [resolved  (base-directories context)
+        key       (case key
+                    :state-dir :state-home
+                    :config-dir :config-home
+                    key)
+        base      (get resolved key)
+        fragment  (when (app-aware-keys key)
+                    (case (count args)
+                      0 nil
+                      1 (application-path (:os context) nil nil (first args))
+                      3 (apply application-path (:os context) args)
+                      (throw (ex-info "Wrong number of args" {:arg-count (count args)}))))
         separator (:path-separator context)]
     (cond
       (nil? fragment) base

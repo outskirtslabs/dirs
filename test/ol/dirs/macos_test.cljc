@@ -3,8 +3,8 @@
             [ol.dirs.impl :as sut]))
 
 (def context
-  {:os :macos
-   :home "/Users/alice"
+  {:os             :macos
+   :home           "/Users/alice"
    :path-separator "/"})
 
 (deftest macos-resolver-uses-standard-library-and-home-directories
