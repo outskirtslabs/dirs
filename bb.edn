@@ -6,6 +6,7 @@
  :tasks {:requires
          ([clojure.string :as str]
           [clojure.pprint :refer [print-table]]
+          [babashka.fs :as fs]
           [babashka.tasks :refer [shell]]
           [ol.bb-tasks.deps-list :as deps-list]
           [ol.bb-tasks.sbom :as sbom]
@@ -31,7 +32,14 @@
 
          test:cljd
          {:doc  "Run the CLJD test suite"
-          :task (shell {:dir "dart"} "clojure" "-M:cljd:cljd-test" "test")}
+          :task (do
+                  (when-not (fs/exists? "dart/pubspec.yaml")
+                    ;; init rewrites these tracked files, so put them back
+                    (let [tracked ["dart/.gitattributes" "dart/.gitignore" "dart/README.md"]
+                          saved   (mapv slurp tracked)]
+                      (shell {:dir "dart"} "clojure" "-M:cljd" "init")
+                      (run! (partial apply spit) (map vector tracked saved))))
+                  (shell {:dir "dart"} "clojure" "-M:cljd:cljd-test" "test"))}
 
          test
          {:doc     "Run JVM, CLJS, and CLJD test suites"
