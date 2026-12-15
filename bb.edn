@@ -37,8 +37,10 @@
                     ;; init rewrites these tracked files, so put them back
                     (let [tracked ["dart/.gitattributes" "dart/.gitignore" "dart/README.md"]
                           saved   (mapv slurp tracked)]
-                      (shell {:dir "dart"} "clojure" "-M:cljd" "init")
-                      (run! (partial apply spit) (map vector tracked saved))))
+                      (try
+                        (shell {:dir "dart"} "clojure" "-M:cljd" "init")
+                        (finally
+                          (run! (partial apply spit) (map vector tracked saved))))))
                   (shell {:dir "dart"} "clojure" "-M:cljd:cljd-test" "test"))}
 
          test
