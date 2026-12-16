@@ -60,9 +60,6 @@
             devenv.capsules.base
             devenv.capsules.clojure
           ];
-          commands = [
-            # { package = pkgs.bazqux; }
-          ];
           packages = [
             (
               if self ? packages then
@@ -71,7 +68,6 @@
                 clj-helpers.packages.${pkgs.system}.deps-lock
             )
             pkgs.dart
-            pkgs.jdk25
             pkgs.nodejs
           ];
         };
